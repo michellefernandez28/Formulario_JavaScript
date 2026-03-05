@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="es">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Prueba corta 2</title>
+        <link rel="stylesheet" href="style.css">
+
+    </head>
+
+    <body>
+
+        <h2>Registro y validación de usuario</h2>
+        <div id="formulario">
+            <div class="datosForm">
+                <label for="nombre">Nombre Completo:</label>
+                <input type="text" id="nombre">
+                <label for="edad">Edad:</label>
+                <input type="text" id="edad">
+            </div>
+
+            <button id="btnEnviar" onclick= "iniciarProceso()"> Validar Información </button>
+        </div>
+
+        <div id="datos">
+
+        </div>
+
+        <script>
+
+            function procesarFormulario(nombre, edad, callback) {
+                let datosIngresados = document.getElementById('datos');
+                if (nombre === "" || edad === "") {
+                    datosIngresados.innerHTML = "Por favor, complete todos los campos.";
+                    datosIngresados.className = "error";
+                    return;
+                }
+
+                callback(nombre, parseInt(edad));
+            }
+            
+            
+            
+            let segundos = 2;
+            let milisegundos = segundos * 1000;
+
+
+
+            function validarEdadAsync(edad) {
+                let promesa = new Promise(function (resolve, reject) {
+                    setTimeout(function () {
+                        let edadN = parseInt(edad);
+                        if (edadN > 0) {
+                            resolve(edadN);
+                        } else {
+                            reject("Lo sentimos, la edad no es válida, por favor ingrese un valor positiov");
+                        }
+                    }
+                    , milisegundos);
+                });
+                return promesa;
+            }
+            
+            
+            async function iniciarProceso() {
+                let nombre = document.getElementById('nombre').value;
+                let edadInput = document.getElementById('edad').value;
+                let datosIngresados = document.getElementById('datos');
+                let boton = document.getElementById('btnEnviar');
+
+                procesarFormulario(nombre, edadInput, async function (nombreValido, edadValida) {
+
+
+                    datosIngresados.innerHTML = "Validando información en el servidor...";
+                    datosIngresados.className = "cargando";
+                    boton.disabled = true;
+
+                    try {
+
+                        let edadConfirmada = await validarEdadAsync(edadValida);
+
+
+                        let categoria = "";
+                        if (edadConfirmada >= 18) {
+                            categoria = "Persona mayor de edad";
+                        } else {
+                            categoria = "Persona menor de edad";
+                        }
+
+
+                        datosIngresados.className = "valido";
+                        datosIngresados.innerHTML = "Usuario: " + nombreValido + "<br> Estado: " + categoria;
+
+                    } catch (error) {
+
+                        datosIngresados.className = "error";
+                        datosIngresados.innerHTML = "Error: " + error;
+                    } finally {
+                        boton.disabled = false;
+                    }
+                });
+            }
+        </script>
+    </body>
+</html>
